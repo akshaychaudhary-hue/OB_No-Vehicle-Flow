@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No-Vehicle Onboarding — Feature Walkthrough &amp; Competitive Positioning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --im-blue:#1c67f6;
+  --im-navy:#0d3a91;
+  --im-orange:#ea7903;
+  --im-orange-dark:#c96500;
+  --good:#06c167;
+  --warn:#f0a500;
+  --bad:#e0433d;
+}
+body {
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:#f4f6fb; color:#1a1a1a;
+}
+
+/* ── Header ── */
+.doc-header {
+  background:linear-gradient(135deg,#081b3d 0%,#0d3a91 55%,#1c67f6 100%);
+  color:#fff; padding:44px 60px 36px;
+}
+.dh-eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,0.14); padding:5px 14px; border-radius:20px;
+  font-size:11px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;
+  margin-bottom:16px;
+}
+.dh-title { font-size:32px; font-weight:900; line-height:1.2; max-width:900px; }
+.dh-sub { font-size:14.5px; color:rgba(255,255,255,0.82); margin-top:12px; max-width:800px; line-height:1.6; }
+.dh-meta { display:flex; gap:28px; margin-top:22px; flex-wrap:wrap; align-items:center; }
+.dh-meta-item { font-size:11.5px; color:rgba(255,255,255,0.7); }
+.dh-meta-item b { color:#fff; display:block; font-size:13px; font-weight:800; margin-bottom:2px; }
+.dh-proto-link {
+  display:inline-flex; align-items:center; gap:8px;
+  background:#fff; color:var(--im-navy); text-decoration:none;
+  padding:11px 20px; border-radius:12px; font-size:13px; font-weight:800;
+  box-shadow:0 6px 18px rgba(0,0,0,0.18);
+}
+.dh-proto-link:hover { background:#eef3ff; }
+.dh-proto-link .arrow { font-size:15px; }
+
+.wrap { max-width:1280px; margin:0 auto; padding:0 40px 80px; }
+
+/* ── Section heading (shared) ── */
+.section-heading {
+  font-size:22px; font-weight:900; margin-top:48px; margin-bottom:6px;
+  display:flex; align-items:center; gap:10px;
+}
+.section-heading .num-badge {
+  width:30px; height:30px; border-radius:9px; background:var(--im-navy); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; flex-shrink:0;
+}
+.section-note { font-size:12.5px; color:#888; margin-bottom:20px; line-height:1.6; max-width:820px; }
+
+/* ── Executive summary table ── */
+.exec-table {
+  width:100%; border-collapse:separate; border-spacing:0;
+  background:#fff; border-radius:18px; overflow:hidden;
+  box-shadow:0 8px 30px rgba(13,58,145,0.09); border:1px solid #eef1f6;
+}
+.exec-table th {
+  text-align:left; font-size:11px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase;
+  color:#888; padding:16px 18px; background:#f8f9fc; border-bottom:2px solid #eef1f6;
+}
+.exec-table th.col-im { color:var(--im-navy); }
+.exec-table td {
+  padding:14px 18px; font-size:13px; border-bottom:1px solid #f2f4f8; vertical-align:top; line-height:1.5;
+}
+.exec-table tr:last-child td { border-bottom:none; }
+.exec-table td.dim-cell { font-weight:800; color:#1a1a1a; width:19%; }
+.verdict { display:flex; align-items:flex-start; gap:7px; }
+.v-icon { flex-shrink:0; font-size:13px; margin-top:1px; }
+.v-icon.good { color:var(--good); }
+.v-icon.warn { color:var(--warn); }
+.v-icon.bad { color:var(--bad); }
+
+/* ── Screen sections (callout walkthrough) ── */
+.screen-section {
+  margin-top:56px; background:#fff; border-radius:22px; padding:34px 40px 40px;
+  box-shadow:0 8px 30px rgba(13,58,145,0.07); border:1px solid #eef1f6;
+}
+.ss-header { display:flex; align-items:baseline; gap:12px; margin-bottom:6px; }
+.ss-num {
+  width:36px; height:36px; border-radius:10px; background:var(--im-orange); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; flex-shrink:0;
+}
+.ss-title { font-size:20px; font-weight:900; }
+.ss-desc { font-size:13px; color:#888; margin-top:8px; margin-bottom:28px; max-width:760px; line-height:1.6; }
+
+.ss-body { display:flex; justify-content:center; align-items:flex-start; gap:26px; position:relative; }
+.phone-col { position:relative; width:300px; flex-shrink:0; }
+.phone-col img { width:300px; display:block; border-radius:20px; border:1px solid #e5e9f2; box-shadow:0 10px 30px rgba(0,0,0,0.12); }
+
+.anno-side { width:280px; flex-shrink:0; padding-top:6px; position:relative; }
+
+.anno-item {
+  display:flex; align-items:flex-start; gap:10px; margin-bottom:18px; position:relative;
+  flex-direction:row-reverse;
+}
+.anno-item.right-align { flex-direction:row; text-align:left; }
+.anno-num {
+  width:22px; height:22px; border-radius:50%; background:var(--im-orange); color:#fff;
+  font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:1px; position:relative; z-index:6;
+  box-shadow:0 0 0 3px #fff;
+}
+.anno-text { font-size:12.5px; font-weight:700; color:#333; line-height:1.5; }
+.anno-text span { display:block; font-weight:500; color:#999; font-size:11px; margin-top:2px; }
+
+/* curved arrow overlay (drawn per-screen with an inline SVG sized to ss-body) */
+.arrow-svg { position:absolute; top:0; left:0; pointer-events:none; z-index:4; overflow:visible; }
+.arrow-svg path { fill:none; stroke:var(--im-orange); stroke-width:2; stroke-linecap:round; }
+
+/* landing dot on the phone image where the arrow terminates */
+.pin-dot {
+  position:absolute; width:9px; height:9px; border-radius:50%;
+  background:var(--im-orange); border:2px solid #fff;
+  box-shadow:0 0 0 3px rgba(234,121,3,0.25), 0 2px 5px rgba(0,0,0,0.25);
+  transform:translate(-50%,-50%); z-index:5;
+}
+
+/* ── Competitor comparison strip ── */
+.vs-strip {
+  margin-top:22px; border-radius:16px; background:#f8f9fc; padding:22px 26px;
+  border:1.5px dashed #d8e0f0;
+}
+.vs-strip-title { font-size:13px; font-weight:900; color:var(--im-navy); margin-bottom:4px; }
+.vs-headline {
+  font-size:14px; font-weight:900; color:var(--im-navy); margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+.vs-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+.vs-card { background:#fff; border-radius:12px; padding:14px 16px; border:1px solid #eef1f6; }
+.vs-card.us { border-color:#bcd4fb; background:#f5f9ff; }
+.vs-brand { font-size:10.5px; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+.vs-brand.blinkit { color:#f8cb46; }
+.vs-brand.blinkit .dot { background:#f8cb46; }
+.vs-brand.zepto { color:#8b3ffd; }
+.vs-brand.zepto .dot { background:#8b3ffd; }
+.vs-brand.us-brand { color:var(--im-orange-dark); }
+.vs-brand.us-brand .dot { background:var(--im-orange); }
+.vs-brand .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.vs-text { font-size:11.5px; color:#555; line-height:1.55; }
+.vs-text b { color:#1a1a1a; }
+
+.comparison-block { margin-top:36px; }
+.comparison-block:first-child { margin-top:0; }
+.comparison-block-head { display:flex; align-items:baseline; gap:10px; margin-bottom:10px; }
+.comparison-block-num {
+  width:26px; height:26px; border-radius:8px; background:var(--im-orange); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; flex-shrink:0;
+}
+.comparison-block-title { font-size:15px; font-weight:800; }
+
+/* ── Methodology footer ── */
+.methodology {
+  margin-top:56px; padding:22px 26px; border-radius:16px;
+  background:#fff8ef; border:1px solid #f6dfb8; font-size:11.5px; color:#8a6d1f; line-height:1.7;
+}
+.methodology b { color:#6b5015; }
+
+@media print {
+  .screen-section { break-inside:avoid; }
+  .dh-proto-link { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="dh-eyebrow">🛵 Product Walkthrough · Internal</div>
+  <div class="dh-title">Instamart Rider — "No Vehicle" Onboarding Flow</div>
+  <div class="dh-sub">Screen-by-screen breakdown of the prototype, what each screen is designed to do, and how it stacks up against the equivalent flow in Blinkit and Zepto's rider apps.</div>
+  <div class="dh-meta">
+    <a class="dh-proto-link" href="instamart-no-vehicle-flow.html" target="_blank">▶ Open the playable prototype <span class="arrow">→</span></a>
+    <div class="dh-meta-item"><b>6 screens</b>Full flow, no-vehicle path</div>
+    <div class="dh-meta-item"><b>2 competitors reviewed</b>Blinkit &amp; Zepto rider apps</div>
+    <div class="dh-meta-item"><b>8 comparison dimensions</b>See comparison at the bottom</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ══ SCREEN 1 ══ -->
+  <div class="screen-section" id="screen-1">
+    <div class="ss-header"><div class="ss-num">1</div><div class="ss-title">What do you ride?</div></div>
+    <div class="ss-desc">The vehicle-type question every rider sees during onboarding. "I don't have a vehicle" is presented as a first-class option, not an afterthought — and choosing it doesn't block progress through the rest of onboarding.</div>
+
+    <div class="ss-body" id="ss-body-1">
+      <div class="anno-side">
+        <div class="anno-item">
+          <div class="anno-num">1</div>
+          <div class="anno-text">Vehicle question sits early (step 2 of 4)<span>Rider isn't blocked later by an undeclared vehicle</span></div>
+        </div>
+      </div>
+      <div class="phone-col">
+        <img src="assets/annotated_screen_1.png" alt="Screen 1">
+        <div class="pin-dot" data-pin="1" style="left:50%;top:16%;"></div>
+        <div class="pin-dot" data-pin="2" style="left:50%;top:62%;"></div>
+      </div>
+      <div class="anno-side right">
+        <div class="anno-item right-align">
+          <div class="anno-num">2</div>
+          <div class="anno-text">"I don't have a vehicle" is a dedicated, dashed-border option<span>Same tier as owning a bike or scooter — not a buried fallback</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 2 ══ -->
+  <div class="screen-section" id="screen-2">
+    <div class="ss-header"><div class="ss-num">2</div><div class="ss-title">No Vehicle Yet — Reassurance</div></div>
+    <div class="ss-desc">Immediately after declaring no vehicle, the rider gets two clear paths — find a rental now, or skip and continue — plus a benefit-led nudge toward electric vehicles with real cost-saving numbers.</div>
+
+    <div class="ss-body" id="ss-body-2">
+      <div class="anno-side">
+        <div class="anno-item">
+          <div class="anno-num">1</div>
+          <div class="anno-text">"No vehicle selected" chip + reassuring headline<span>Removes anxiety immediately — no dead-end feeling</span></div>
+        </div>
+        <div class="anno-item">
+          <div class="anno-num">2</div>
+          <div class="anno-text">Primary CTA: "Find a rental vehicle now"<span>Green border signals the recommended path, one tap to marketplace</span></div>
+        </div>
+      </div>
+      <div class="phone-col">
+        <img src="assets/annotated_screen_2.png" alt="Screen 2">
+        <div class="pin-dot" data-pin="1" style="left:22%;top:17%;"></div>
+        <div class="pin-dot" data-pin="2" style="left:50%;top:41%;"></div>
+        <div class="pin-dot" data-pin="3" style="left:50%;top:70%;"></div>
+        <div class="pin-dot" data-pin="4" style="left:50%;top:82%;"></div>
+      </div>
+      <div class="anno-side right">
+        <div class="anno-item right-align">
+          <div class="anno-num">3</div>
+          <div class="anno-text">EV savings nudge: ₹2,800/month, ₹0.15/km<span>Concrete numbers, not a generic "go green" message</span></div>
+        </div>
+        <div class="anno-item right-align">
+          <div class="anno-num">4</div>
+          <div class="anno-text">Standalone CTA into the EV marketplace<span>A second, benefit-framed entry point into Screen 3</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 3 ══ -->
+  <div class="screen-section" id="screen-3">
+    <div class="ss-header"><div class="ss-num">3</div><div class="ss-title">Rent an Electric Vehicle — Marketplace</div></div>
+    <div class="ss-desc">A browsable, filterable marketplace of nearby EV rental vendors. Cards are intentionally compact so more listings are visible per screen without sacrificing the specs a rider needs to compare (range, speed, licence requirement, distance).</div>
+
+    <div class="ss-body" id="ss-body-3">
+      <div class="anno-side">
+        <div class="anno-item">
+          <div class="anno-num">1</div>
+          <div class="anno-text">"Zero deposit required to browse" banner<span>Removes upfront-cost anxiety before the rider even looks</span></div>
+        </div>
+        <div class="anno-item">
+          <div class="anno-num">2</div>
+          <div class="anno-text">Filter chips: Range, Battery, Licence, Sort<span>Real comparison shopping, not just a static list</span></div>
+        </div>
+      </div>
+      <div class="phone-col">
+        <img src="assets/annotated_screen_3.png" alt="Screen 3">
+        <div class="pin-dot" data-pin="1" style="left:50%;top:19.5%;"></div>
+        <div class="pin-dot" data-pin="2" style="left:15%;top:24.5%;"></div>
+        <div class="pin-dot" data-pin="3" style="left:85%;top:29%;"></div>
+        <div class="pin-dot" data-pin="4" style="left:85%;top:34.5%;"></div>
+      </div>
+      <div class="anno-side right">
+        <div class="anno-item right-align">
+          <div class="anno-num">3</div>
+          <div class="anno-text">Compact card layout — image + specs side by side<span>~2x more listings visible per screen vs. a stacked layout</span></div>
+        </div>
+        <div class="anno-item right-align">
+          <div class="anno-num">4</div>
+          <div class="anno-text">Inline Call / Directions actions<span>Reach the vendor without leaving the list</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 4 ══ -->
+  <div class="screen-section" id="screen-4">
+    <div class="ss-header"><div class="ss-num">4</div><div class="ss-title">Store Details &amp; Reservation</div></div>
+    <div class="ss-desc">Full commercial terms for one vehicle — rent, deposit, documents, pickup location and hours — shown together on one screen, plus a vendor feedback mechanism so future riders benefit from past riders' experience.</div>
+
+    <div class="ss-body" id="ss-body-4">
+      <div class="anno-side">
+        <div class="anno-item">
+          <div class="anno-num">1</div>
+          <div class="anno-text">Real vehicle product photo<span>Sets expectations before the rider travels to pick it up</span></div>
+        </div>
+        <div class="anno-item">
+          <div class="anno-num">2</div>
+          <div class="anno-text">Weekly rent + fully-refundable deposit, together<span>Full economics visible before committing — no surprises at the store</span></div>
+        </div>
+      </div>
+      <div class="phone-col">
+        <img src="assets/annotated_screen_4.png" alt="Screen 4">
+        <div class="pin-dot" data-pin="1" style="left:18%;top:19%;"></div>
+        <div class="pin-dot" data-pin="2" style="left:88%;top:36%;"></div>
+        <div class="pin-dot" data-pin="3" style="left:50%;top:87%;"></div>
+        <div class="pin-dot" data-pin="4" style="left:15%;top:95%;"></div>
+      </div>
+      <div class="anno-side right">
+        <div class="anno-item right-align">
+          <div class="anno-num">3</div>
+          <div class="anno-text">"Share Feedback on this store" trigger<span>Builds a quality signal on third-party vendors over time</span></div>
+        </div>
+        <div class="anno-item right-align">
+          <div class="anno-num">4</div>
+          <div class="anno-text">"Reserve this vehicle" — real in-app commitment<span>Not just a lead-gen tap-to-call</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 5 ══ -->
+  <div class="screen-section" id="screen-5">
+    <div class="ss-header"><div class="ss-num">5</div><div class="ss-title">Booking Confirmed</div></div>
+    <div class="ss-desc">A genuine in-app reservation state with a full recap — the rider leaves this screen already committed to a specific vehicle, store and price, with the vendor phone call repositioned as a courtesy pickup-time confirmation rather than the only way to book.</div>
+
+    <div class="ss-body" id="ss-body-5">
+      <div class="anno-side">
+        <div class="anno-item">
+          <div class="anno-num">1</div>
+          <div class="anno-text">Full recap card: vehicle, rent, deposit, store, hours<span>Everything confirmed in-app, nothing left to re-verify by phone</span></div>
+        </div>
+      </div>
+      <div class="phone-col">
+        <img src="assets/annotated_screen_5.png" alt="Screen 5">
+        <div class="pin-dot" data-pin="1" style="left:50%;top:48%;"></div>
+        <div class="pin-dot" data-pin="2" style="left:50%;top:65%;"></div>
+      </div>
+      <div class="anno-side right">
+        <div class="anno-item right-align">
+          <div class="anno-num">2</div>
+          <div class="anno-text">"Call EV store" — now just a pickup-time courtesy call<span>The booking itself already exists; this call isn't load-bearing</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 6 ══ -->
+  <div class="screen-section" id="screen-6">
+    <div class="ss-header"><div class="ss-num">6</div><div class="ss-title">Skip Path — "You're All Set"</div></div>
+    <div class="ss-desc">Riders who aren't ready to commit to a vehicle yet can skip without being blocked from continuing onboarding — with a clearly surfaced, non-blocking reminder waiting for them on Home.</div>
+
+    <div class="ss-body" id="ss-body-6">
+      <div class="anno-side">
+        <div class="anno-item">
+          <div class="anno-num">1</div>
+          <div class="anno-text">"Pending task on Home" reminder card<span>Framed as a task to complete when ready, not a punishment</span></div>
+        </div>
+      </div>
+      <div class="phone-col">
+        <img src="assets/annotated_screen_6.png" alt="Screen 6">
+        <div class="pin-dot" data-pin="1" style="left:10%;top:42.5%;"></div>
+        <div class="pin-dot" data-pin="2" style="left:88%;top:60.5%;"></div>
+      </div>
+      <div class="anno-side right">
+        <div class="anno-item right-align">
+          <div class="anno-num">2</div>
+          <div class="anno-text">"Actually, find a rental vehicle now" escape hatch<span>The rider can still change their mind on the same screen</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ COMPARISON — CONSOLIDATED AT THE BOTTOM ══ -->
+  <div class="section-heading"><div class="num-badge">★</div>Competitive Comparison — Where We Stand vs. Blinkit &amp; Zepto</div>
+  <div class="section-note">All competitive evidence, consolidated in one place. The summary table gives a scannable read across 8 dimensions; the per-screen breakdowns below it show the underlying evidence screen by screen.</div>
+
+  <table class="exec-table">
+    <tr>
+      <th style="width:19%;">Dimension</th>
+      <th class="col-im">Instamart (this prototype)</th>
+      <th>Blinkit</th>
+      <th>Zepto</th>
+    </tr>
+    <tr>
+      <td class="dim-cell">Explicit "no vehicle" path</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>First-class dashed-card option with immediate reassurance copy</div></td>
+      <td><div class="verdict"><span class="v-icon warn">△</span>Only implied by an ambiguous 4th icon card (crossed-out scooter/bicycle)</div></td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Explicit "I don't have a Vehicle" radio option</div></td>
+    </tr>
+    <tr>
+      <td class="dim-cell">Steps to reach rental marketplace</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>1 tap from declaring no vehicle</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Buried after full onboarding, a ₹995–1,421 fee, and a training video</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Buried in a Home-dashboard carousel, not part of onboarding at all</div></td>
+    </tr>
+    <tr>
+      <td class="dim-cell">Marketplace comparison shopping</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Filters + spec cards (range, speed, licence) per vehicle</div></td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Comparable — 29 listings with sort/filter</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Static phone directory — no filters, no spec comparison</div></td>
+    </tr>
+    <tr>
+      <td class="dim-cell">Pricing transparency before commit</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Weekly rent + refundable deposit shown together upfront</div></td>
+      <td><div class="verdict"><span class="v-icon warn">△</span>Only revealed after picking a specific vehicle from the list</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>No deposit figure shown anywhere in-app</div></td>
+    </tr>
+    <tr>
+      <td class="dim-cell">In-app booking confirmation</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Full in-app reservation + recap screen</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Flow ends in an outgoing phone call to the vendor</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Same — tapping a vendor just opens the dialer</div></td>
+    </tr>
+    <tr>
+      <td class="dim-cell">EV cost-savings messaging</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Explicit ₹2,800/month savings nudge with per-km cost comparison</div></td>
+      <td><div class="verdict"><span class="v-icon warn">△</span>Generic EV benefits mentioned, but listings mix in petrol vehicles</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Not shown in captured flow</div></td>
+    </tr>
+    <tr>
+      <td class="dim-cell">Vendor feedback loop</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Star rating + comments on the store, post-visit</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Not shown</div></td>
+      <td><div class="verdict"><span class="v-icon bad">✘</span>Not shown</div></td>
+    </tr>
+    <tr>
+      <td class="dim-cell">Non-blocking skip path</td>
+      <td><div class="verdict"><span class="v-icon good">✔</span>Explicit "skip for now" + visible non-blocking reminder on Home</div></td>
+      <td><div class="verdict"><span class="v-icon warn">△</span>Framed as required under a "Complete to get orders" checklist</div></td>
+      <td><div class="verdict"><span class="v-icon warn">△</span>Implied via reassurance copy only, no explicit skip/remind UI</div></td>
+    </tr>
+  </table>
+
+  <div class="comparison-block" style="margin-top:40px;">
+    <div class="comparison-block-head"><div class="comparison-block-num">1</div><div class="comparison-block-title">What do you ride?</div></div>
+    <div class="vs-strip">
+      <div class="vs-headline">💡 Explicit "no vehicle" option — on par with Zepto's best practice, clearer than Blinkit's</div>
+      <div class="vs-grid">
+        <div class="vs-card"><div class="vs-brand blinkit"><span class="dot"></span>Blinkit</div><div class="vs-text">"No vehicle" is only <b>implied</b> by a 4th icon card showing a person shrugging next to crossed-out scooter/bicycle icons — not a labeled option.</div></div>
+        <div class="vs-card"><div class="vs-brand zepto"><span class="dot"></span>Zepto</div><div class="vs-text">Has an explicit <b>"I don't have a Vehicle"</b> radio option with reassurance copy — genuinely strong, matches our approach here.</div></div>
+        <div class="vs-card us"><div class="vs-brand us-brand"><span class="dot"></span>Instamart</div><div class="vs-text">Explicit option, <b>plus</b> the choice immediately routes into a dedicated reassurance screen (Screen 2) rather than just a caption.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comparison-block">
+    <div class="comparison-block-head"><div class="comparison-block-num">2</div><div class="comparison-block-title">No Vehicle Yet — Reassurance</div></div>
+    <div class="vs-strip">
+      <div class="vs-headline">💡 Immediate next step + cost-saving nudge — neither competitor offers this at this stage</div>
+      <div class="vs-grid">
+        <div class="vs-card"><div class="vs-brand blinkit"><span class="dot"></span>Blinkit</div><div class="vs-text">No equivalent screen exists here — vehicle rental is buried <b>after</b> full onboarding, a ₹995–1,421 onboarding fee, and a training video.</div></div>
+        <div class="vs-card"><div class="vs-brand zepto"><span class="dot"></span>Zepto</div><div class="vs-text">Rider just sees "Zepto will help you get a vehicle" with <b>no immediate next step</b> — the rental marketplace only surfaces later, buried as the 3rd of 5 Home-dashboard carousel cards.</div></div>
+        <div class="vs-card us"><div class="vs-brand us-brand"><span class="dot"></span>Instamart</div><div class="vs-text">Two clear paths <b>right here</b>, plus a specific ₹2,800/month savings figure — a benefit-led nudge neither competitor shows in their no-vehicle flow.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comparison-block">
+    <div class="comparison-block-head"><div class="comparison-block-num">3</div><div class="comparison-block-title">Rent an Electric Vehicle — Marketplace</div></div>
+    <div class="vs-strip">
+      <div class="vs-headline">💡 Matches Blinkit's best-in-class marketplace, far ahead of Zepto's phone-directory listing</div>
+      <div class="vs-grid">
+        <div class="vs-card"><div class="vs-brand blinkit"><span class="dot"></span>Blinkit</div><div class="vs-text">Genuinely strong here — <b>29 scooters</b> with sort/filter by licence and speed, structured spec cards. Real parity, not a knock on Blinkit.</div></div>
+        <div class="vs-card"><div class="vs-brand zepto"><span class="dot"></span>Zepto</div><div class="vs-text">The "marketplace" is just a <b>list of vendor names + weekly price + a Call button</b> — no filters, no spec comparison, no structured browsing at all.</div></div>
+        <div class="vs-card us"><div class="vs-brand us-brand"><span class="dot"></span>Instamart</div><div class="vs-text">Matches Blinkit's filter/spec depth, adds an explicit <b>zero-deposit-to-browse</b> reassurance neither competitor states, in a denser card layout.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comparison-block">
+    <div class="comparison-block-head"><div class="comparison-block-num">4</div><div class="comparison-block-title">Store Details &amp; Reservation</div></div>
+    <div class="vs-strip">
+      <div class="vs-headline">💡 Full pricing transparency in one screen + a vendor feedback loop neither competitor offers</div>
+      <div class="vs-grid">
+        <div class="vs-card"><div class="vs-brand blinkit"><span class="dot"></span>Blinkit</div><div class="vs-text">Rent (₹700/week) and deposit (₹200) are only revealed on a <b>later</b> screen, after the rider has already picked a specific vehicle from the list.</div></div>
+        <div class="vs-card"><div class="vs-brand zepto"><span class="dot"></span>Zepto</div><div class="vs-text"><b>No deposit figure appears anywhere</b> in the digital flow — only the weekly rate is shown; the rest must be discovered by calling the vendor.</div></div>
+        <div class="vs-card us"><div class="vs-brand us-brand"><span class="dot"></span>Instamart</div><div class="vs-text">Rent + deposit shown together upfront, plus a <b>star-rating feedback</b> mechanism — not present in either competitor's captured flow.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comparison-block">
+    <div class="comparison-block-head"><div class="comparison-block-num">5</div><div class="comparison-block-title">Booking Confirmed</div></div>
+    <div class="vs-strip">
+      <div class="vs-headline">💡 Real in-app reservation vs. both competitors' dead-end phone call</div>
+      <div class="vs-grid">
+        <div class="vs-card"><div class="vs-brand blinkit"><span class="dot"></span>Blinkit</div><div class="vs-text">The flow's <b>final step is an outgoing phone call</b> to the vendor ("Calling…") — no in-app confirmation of the vehicle itself exists.</div></div>
+        <div class="vs-card"><div class="vs-brand zepto"><span class="dot"></span>Zepto</div><div class="vs-text">Same pattern — tapping a vendor <b>just opens the phone dialer</b>. No booking, deposit collection, or confirmation happens in-app.</div></div>
+        <div class="vs-card us"><div class="vs-brand us-brand"><span class="dot"></span>Instamart</div><div class="vs-text">The reservation is <b>already made</b> before any call happens — the call is optional, for coordinating pickup time only.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comparison-block">
+    <div class="comparison-block-head"><div class="comparison-block-num">6</div><div class="comparison-block-title">Skip Path — "You're All Set"</div></div>
+    <div class="vs-strip">
+      <div class="vs-headline">💡 Non-blocking skip + visible reminder, vs. Blinkit's order-gating language and Zepto's no-defer path</div>
+      <div class="vs-grid">
+        <div class="vs-card"><div class="vs-brand blinkit"><span class="dot"></span>Blinkit</div><div class="vs-text">Vehicle declaration sits inside a <b>"Complete to get orders"</b> checklist — worded as something that gates the rider from receiving orders.</div></div>
+        <div class="vs-card"><div class="vs-brand zepto"><span class="dot"></span>Zepto</div><div class="vs-text">No explicit skip/remind mechanism is shown — just generic reassurance copy, with no visible way to defer the decision.</div></div>
+        <div class="vs-card us"><div class="vs-brand us-brand"><span class="dot"></span>Instamart</div><div class="vs-text">Explicit skip, framed as <b>continuing</b> onboarding, with a visible non-blocking reminder rather than gating language.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="methodology">
+    <b>Methodology &amp; caveats:</b> Competitor observations are based on a manual screen-by-screen review of Blinkit and Zepto rider-app screenshots captured in June 2026. Pricing, steps and UI may have changed since, and may vary by city. These comparisons reflect the specific "no vehicle" onboarding and EV-rental sub-flow only, not the apps as a whole — treat as directional positioning input for discussion, not audited competitive intelligence.
+  </div>
+
+</div>
+
+<script>
+// Draw a curved SVG arrow from each numbered callout to its landing dot on the phone image.
+function buildArrows(bodyId) {
+  const body = document.getElementById(bodyId);
+  if (!body) return;
+  const bodyRect = body.getBoundingClientRect();
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'arrow-svg');
+  svg.setAttribute('width', bodyRect.width);
+  svg.setAttribute('height', bodyRect.height);
+
+  const nums = body.querySelectorAll('.anno-num');
+  const dots = body.querySelectorAll('.pin-dot');
+
+  nums.forEach((num, i) => {
+    const dot = dots[i];
+    if (!dot) return;
+    const numRect = num.getBoundingClientRect();
+    const dotRect = dot.getBoundingClientRect();
+    const isRight = num.closest('.anno-item').classList.contains('right-align');
+
+    const sx = (isRight ? numRect.right : numRect.left) - bodyRect.left + (isRight ? 0 : 0);
+    const sxAdj = isRight ? (numRect.left - bodyRect.left) : (numRect.right - bodyRect.left);
+    const sy = numRect.top + numRect.height/2 - bodyRect.top;
+    const ex = dotRect.left + dotRect.width/2 - bodyRect.left;
+    const ey = dotRect.top + dotRect.height/2 - bodyRect.top;
+
+    const startX = isRight ? (numRect.left - bodyRect.left) : (numRect.right - bodyRect.left);
+    const dx = ex - startX;
+    const c1x = startX + dx * 0.55;
+    const c1y = sy;
+    const c2x = ex - dx * 0.12;
+    const c2y = ey;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${startX},${sy} C${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}`);
+    path.setAttribute('marker-end', 'url(#arrowhead-' + bodyId + ')');
+    svg.appendChild(path);
+  });
+
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+  marker.setAttribute('id', 'arrowhead-' + bodyId);
+  marker.setAttribute('viewBox', '0 0 10 10');
+  marker.setAttribute('refX', '7');
+  marker.setAttribute('refY', '5');
+  marker.setAttribute('markerWidth', '7');
+  marker.setAttribute('markerHeight', '7');
+  marker.setAttribute('orient', 'auto-start-reverse');
+  const arrowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  arrowPath.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+  arrowPath.setAttribute('fill', 'var(--im-orange)');
+  marker.appendChild(arrowPath);
+  defs.appendChild(marker);
+  svg.appendChild(defs);
+
+  body.appendChild(svg);
+}
+[1,2,3,4,5,6].forEach(n => buildArrows('ss-body-' + n));
+</script>
+
+</body>
+</html>

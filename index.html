@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>No Vehicle Onboarding Flow — Instamart Rider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --im-blue:#1c67f6;
+  --im-navy:#0d3a91;
+  --im-orange:#ea7903;
+  --im-orange-dark:#c96500;
+}
+
+body {
+  background:#e0e5ec;
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; min-height:100vh; padding:24px 0;
+}
+.app-label {
+  font-size:11px; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; color:#aaa; margin-bottom:14px;
+}
+
+/* ── Phone shell ── */
+.phone {
+  width:375px; height:812px;
+  background:#f2f2f7;
+  border-radius:44px;
+  box-shadow:0 32px 100px rgba(0,0,0,0.25), 0 0 0 10px #1a1a1a, 0 0 0 12px #3a3a3a;
+  overflow:hidden; position:relative;
+}
+.phone-notch {
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:120px; height:30px; background:#1a1a1a;
+  border-radius:0 0 20px 20px; z-index:200;
+}
+.screen-wrap { width:100%; height:100%; position:relative; overflow:hidden; }
+.screen {
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  overflow-y:auto; overflow-x:hidden;
+  display:flex; flex-direction:column;
+  background:#f2f2f7;
+  transform:translateX(100%);
+  transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  will-change:transform;
+  -webkit-overflow-scrolling:touch;
+  padding-top:30px;
+}
+.screen.active { transform:translateX(0); }
+
+/* ── Status bar ── */
+.status-bar {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:6px 20px 4px; flex-shrink:0;
+  font-size:12px; font-weight:600; color:#1a1a1a;
+}
+.status-icons { display:flex; gap:5px; align-items:center; font-size:11px; }
+
+/* ── Nav bar ── */
+.nav-bar {
+  display:flex; align-items:center; gap:12px;
+  padding:8px 16px 10px; background:#fff;
+  border-bottom:1px solid #f0f0f0; flex-shrink:0;
+}
+.nav-back {
+  width:34px; height:34px; border-radius:50%;
+  background:#f5f5f5; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; border:none; font-size:16px; flex-shrink:0;
+  touch-action:manipulation;
+}
+.nav-title { font-size:16px; font-weight:800; color:#1a1a1a; }
+.nav-logo { margin-left:auto; flex-shrink:0; }
+
+/* ── Instamart brand mark ── */
+.im-logo { display:flex; align-items:center; gap:6px; }
+.im-logo-badge {
+  width:20px; height:20px; border-radius:6px; background:var(--im-orange);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  box-shadow:0 2px 6px rgba(234,121,3,0.35);
+}
+.im-logo-text { font-size:13px; font-weight:800; color:var(--im-navy); letter-spacing:-0.2px; }
+.im-logo.on-dark .im-logo-text { color:#fff; }
+.im-logo.sm .im-logo-badge { width:16px; height:16px; border-radius:5px; }
+.im-logo.sm .im-logo-text { font-size:11px; }
+
+.brand-strip {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 16px 0; flex-shrink:0;
+}
+
+/* ── Onboarding stepper ── */
+.stepper {
+  display:flex; align-items:center; gap:6px;
+  padding:14px 16px; background:#fff; flex-shrink:0;
+  border-bottom:1px solid #f0f0f0;
+}
+.step-item { display:flex; flex-direction:column; align-items:center; gap:5px; flex:1; }
+.step-dot {
+  width:22px; height:22px; border-radius:50%;
+  background:#e8e8e8; color:#999;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:800;
+}
+.step-dot.done { background:#06c167; color:#fff; }
+.step-dot.active { background:#1c67f6; color:#fff; }
+.step-lbl { font-size:9px; color:#999; font-weight:600; text-align:center; }
+.step-lbl.active { color:#1c67f6; font-weight:800; }
+.step-line { flex:1; height:2px; background:#e8e8e8; margin-top:-16px; }
+.step-line.done { background:#06c167; }
+
+/* ── Generic section spacing ── */
+.section { padding:16px 16px 0; flex-shrink:0; }
+.section-title { font-size:20px; font-weight:900; color:#1a1a1a; line-height:1.25; }
+.section-sub { font-size:13px; color:#888; margin-top:6px; line-height:1.5; }
+
+/* ── Vehicle type grid (Screen 1) ── */
+.vt-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+.vt-opt {
+  background:#fff; border:1.5px solid #e8e8e8; border-radius:16px;
+  padding:16px 12px; display:flex; flex-direction:column; align-items:center; gap:8px;
+  cursor:pointer; touch-action:manipulation; transition:all 0.15s;
+}
+.vt-opt.selected { border-color:#1c67f6; background:#f0f6ff; }
+.vt-icon { font-size:28px; }
+.vt-label { font-size:12px; font-weight:700; color:#333; text-align:center; }
+.vt-opt.selected .vt-label { color:#1c67f6; }
+
+.novehicle-opt {
+  margin-top:6px; background:#fff; border:1.5px dashed #cfd8ea; border-radius:16px;
+  padding:14px 16px; display:flex; align-items:center; gap:12px;
+  cursor:pointer; touch-action:manipulation; transition:all 0.15s;
+}
+.novehicle-opt.selected { border-color:#1c67f6; border-style:solid; background:#f0f6ff; }
+.nv-icon {
+  width:40px; height:40px; border-radius:12px; background:#f0f6ff;
+  display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;
+}
+.nv-text-title { font-size:13px; font-weight:800; color:#1a1a1a; }
+.nv-text-sub { font-size:11px; color:#888; margin-top:2px; line-height:1.4; }
+
+.primary-btn {
+  margin:18px 16px 0; padding:15px;
+  background:#1c67f6; color:#fff; font-size:15px; font-weight:800;
+  border:none; border-radius:14px; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  box-shadow:0 6px 18px rgba(28,103,246,0.28);
+}
+.primary-btn:active { transform:scale(0.98); }
+.primary-btn.disabled { background:#c9c9c9; box-shadow:none; pointer-events:none; }
+.link-btn {
+  margin:14px 16px 0; text-align:center;
+  font-size:12px; font-weight:700; color:#999; cursor:pointer; touch-action:manipulation;
+}
+
+/* ── Screen 2: no-vehicle reassurance ── */
+.reassure-hero {
+  background:linear-gradient(135deg,#081b3d 0%,#0d3a91 55%,#1c67f6 100%);
+  padding:22px 16px 0; position:relative; overflow:hidden; flex-shrink:0;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+}
+.rh-text { padding-bottom:22px; flex:1; min-width:0; }
+.rh-chip {
+  background:rgba(234,121,3,0.9); color:#fff;
+  font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+  padding:4px 12px; border-radius:20px; display:inline-block; margin-bottom:10px;
+}
+.rh-title { font-size:21px; font-weight:900; color:#fff; line-height:1.25; }
+.rh-sub { font-size:12px; color:rgba(255,255,255,0.8); margin-top:8px; line-height:1.5; }
+.rh-rider { width:108px; height:auto; flex-shrink:0; object-fit:contain; object-position:bottom; filter:drop-shadow(0 8px 14px rgba(0,0,0,0.35)); }
+
+.path-card {
+  background:#fff; margin:12px 12px 0; border-radius:16px; padding:16px;
+  box-shadow:0 3px 16px rgba(0,0,0,0.07); display:flex; align-items:center; gap:12px;
+  cursor:pointer; touch-action:manipulation; border:2px solid transparent;
+}
+.path-card.primary { border-color:#06c167; }
+.path-icon-wrap {
+  width:46px; height:46px; border-radius:12px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+}
+.path-card.primary .path-icon-wrap { background:#e9fbf1; }
+.path-card.secondary .path-icon-wrap { background:#f5f5f5; }
+.path-title { font-size:14px; font-weight:800; color:#1a1a1a; }
+.path-sub { font-size:11px; color:#888; margin-top:2px; line-height:1.4; }
+.path-chevron { margin-left:auto; font-size:18px; color:#ccc; }
+
+/* ── Screen 3: rental marketplace ── */
+.filter-row {
+  display:flex; gap:8px; padding:12px 16px; flex-shrink:0; overflow-x:auto;
+  scrollbar-width:none; -ms-overflow-style:none; background:#fff; border-bottom:1px solid #f0f0f0;
+}
+.filter-row::-webkit-scrollbar { display:none; }
+.filter-chip {
+  border:1.5px solid #e0e0e0; border-radius:20px; padding:7px 14px;
+  font-size:12px; font-weight:700; color:#444; white-space:nowrap;
+  display:flex; align-items:center; gap:4px; cursor:pointer; touch-action:manipulation; background:#fff;
+}
+.filter-chip.active { border-color:#1c67f6; color:#1c67f6; background:#f0f6ff; }
+
+.zero-strip {
+  background:var(--im-navy); color:#fff; text-align:center;
+  font-size:11px; font-weight:700; padding:7px 0; flex-shrink:0;
+}
+
+.vendor-list { padding:10px 12px 0; flex-shrink:0; }
+.vendor-card {
+  background:#fff; border-radius:16px; margin-bottom:10px; overflow:hidden;
+  box-shadow:0 4px 14px rgba(13,58,145,0.08); cursor:pointer; touch-action:manipulation;
+  border:1px solid #eef1f6; transition:transform 0.12s;
+  display:flex; align-items:stretch; gap:10px; padding:10px;
+}
+.vendor-card:active { transform:scale(0.985); }
+.vendor-img-wrap {
+  width:78px; height:78px; border-radius:12px; flex-shrink:0;
+  background:linear-gradient(135deg,#f3f6fb,#e3ebf9);
+  display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;
+}
+.vendor-img-wrap img { width:100%; height:100%; object-fit:cover; }
+.vendor-badge {
+  position:absolute; top:4px; left:4px; background:rgba(255,255,255,0.92);
+  color:var(--im-navy); font-size:6.5px; font-weight:800; letter-spacing:0.2px;
+  padding:2px 5px; border-radius:7px; text-transform:uppercase;
+}
+.vendor-body { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; }
+.vendor-top-row { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.vendor-name { font-size:13px; font-weight:800; color:#1a1a1a; line-height:1.25; }
+.vendor-price-wrap { text-align:right; flex-shrink:0; }
+.vendor-price-lbl { font-size:8px; color:#999; font-weight:600; }
+.vendor-price-val { font-size:13px; font-weight:900; color:var(--im-orange-dark); }
+.vendor-specs { display:flex; gap:8px; margin-top:4px; flex-wrap:wrap; }
+.vspec { display:flex; align-items:center; gap:3px; font-size:9.5px; color:#666; font-weight:600; white-space:nowrap; }
+.vendor-footer {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:6px; padding-top:6px; border-top:1px solid #f5f5f5;
+}
+.vendor-dist { font-size:10px; color:#888; font-weight:600; display:flex; align-items:center; gap:3px; }
+.vendor-actions { display:flex; gap:6px; }
+.vaction-btn {
+  border:1.5px solid #e0e0e0; border-radius:16px; padding:4px 9px;
+  font-size:9.5px; font-weight:700; color:#1c67f6; display:flex; align-items:center; gap:3px;
+  background:#fff; touch-action:manipulation;
+}
+.vaction-btn.call { color:#06c167; border-color:#bdeccc; background:#f0fdf5; }
+
+/* ── Screen 4: vendor / store detail ── */
+.detail-hero {
+  background:linear-gradient(135deg,#f3f6fb,#e3ebf9); padding:18px 16px; flex-shrink:0;
+  display:flex; align-items:center; gap:14px;
+}
+.detail-hero-icon {
+  width:96px; height:80px; flex-shrink:0; border-radius:14px; overflow:hidden;
+  background:#fff; box-shadow:0 4px 14px rgba(13,58,145,0.1);
+}
+.detail-hero-icon img { width:100%; height:100%; object-fit:cover; }
+.detail-hero-name { font-size:18px; font-weight:900; color:#1a1a1a; }
+.detail-hero-specs { display:flex; gap:10px; margin-top:6px; flex-wrap:wrap; }
+
+.detail-card {
+  background:#fff; margin:12px 12px 0; border-radius:16px; padding:16px;
+  box-shadow:0 3px 14px rgba(0,0,0,0.06); flex-shrink:0;
+}
+.dc-header {
+  font-size:11px; font-weight:800; color:#06c167; text-transform:uppercase;
+  letter-spacing:1px; text-align:center; margin-bottom:12px;
+}
+.dc-row {
+  display:flex; align-items:flex-start; gap:12px; padding:9px 0;
+}
+.dc-row + .dc-row { border-top:1px dashed #eee; }
+.dc-icon-circle {
+  width:32px; height:32px; border-radius:50%; background:#f0f6ff;
+  display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0;
+}
+.dc-row-text { flex:1; }
+.dc-row-title { font-size:13px; font-weight:800; color:#1c67f6; }
+.dc-row-sub { font-size:11px; color:#999; margin-top:1px; }
+.dc-row-val { font-size:14px; font-weight:800; color:#1a1a1a; text-align:right; flex-shrink:0; }
+.dc-row-val-sub { font-size:10px; color:#999; text-align:right; margin-top:1px; }
+
+.dc-address { font-size:12px; color:#777; line-height:1.5; margin-top:2px; }
+.dc-maps-btn {
+  background:#1c67f6; color:#fff; border-radius:8px; padding:6px 9px;
+  font-size:9px; font-weight:800; text-align:center; flex-shrink:0; line-height:1.3;
+}
+
+.docs-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.doc-tag {
+  background:#fff7e6; border:1px solid #fcd34d; border-radius:20px;
+  padding:4px 10px; font-size:10px; font-weight:700; color:#92400e;
+}
+
+/* ── Vendor feedback ── */
+.feedback-link-row {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  margin:12px 12px 0; padding:11px; border-radius:14px;
+  background:#fff7ec; border:1.5px dashed #f6c98a;
+  font-size:12px; font-weight:800; color:var(--im-orange-dark);
+  cursor:pointer; touch-action:manipulation;
+}
+.feedback-link-row:active { transform:scale(0.98); }
+
+.fb-star-row { display:flex; justify-content:center; gap:10px; margin-top:18px; }
+.fb-star {
+  font-size:30px; color:#e0e0e0; cursor:pointer; touch-action:manipulation;
+  transition:transform 0.12s, color 0.12s;
+}
+.fb-star.filled { color:#ffb020; }
+.fb-star:active { transform:scale(1.15); }
+.fb-label { font-size:11px; font-weight:700; color:#aaa; margin-top:10px; min-height:14px; }
+.fb-textarea {
+  width:100%; margin-top:16px; border:1.5px solid #eee; border-radius:14px;
+  padding:12px 14px; font-size:12.5px; font-family:inherit; color:#333;
+  resize:none; height:72px; background:#fafafa;
+}
+.fb-textarea:focus { outline:none; border-color:#1c67f6; background:#fff; }
+.fb-submit-btn {
+  margin-top:16px; width:100%; padding:14px; background:#c9c9c9; color:#fff;
+  border:none; border-radius:14px; font-size:14px; font-weight:800; cursor:pointer;
+  touch-action:manipulation; transition:background 0.15s;
+}
+.fb-submit-btn.enabled { background:var(--im-orange); box-shadow:0 6px 18px rgba(234,121,3,0.3); }
+.fb-submit-btn:active { transform:scale(0.98); }
+.fb-skip-link {
+  text-align:center; font-size:11.5px; font-weight:700; color:#999;
+  margin-top:12px; cursor:pointer; touch-action:manipulation;
+}
+.fb-thanks-icon {
+  width:64px; height:64px; border-radius:50%; background:#fff7ec;
+  display:flex; align-items:center; justify-content:center; font-size:30px;
+  margin:0 auto 4px;
+}
+
+.tnc-row {
+  display:flex; align-items:flex-start; gap:10px; margin:14px 12px 0; padding:0 4px;
+}
+.tnc-check {
+  width:18px; height:18px; border-radius:5px; border:1.5px solid #ccc;
+  flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:#fff; cursor:pointer; touch-action:manipulation;
+}
+.tnc-check.checked { background:#1c67f6; border-color:#1c67f6; }
+.tnc-text { font-size:11px; color:#888; line-height:1.5; }
+
+.sticky-cta-bar {
+  position:sticky; bottom:0; background:#fff; border-top:1px solid #f0f0f0;
+  padding:12px 16px 16px; flex-shrink:0;
+}
+.reserve-btn {
+  width:100%; padding:15px; background:#1c67f6; color:#fff;
+  font-size:15px; font-weight:800; border:none; border-radius:14px;
+  cursor:pointer; touch-action:manipulation; box-shadow:0 6px 18px rgba(28,103,246,0.28);
+}
+.reserve-btn.disabled { background:#c9c9c9; box-shadow:none; }
+.reserve-btn:active { transform:scale(0.98); }
+
+/* ── Reserve modal ── */
+.modal-overlay {
+  position:absolute; inset:0; background:rgba(0,0,0,0.45);
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.25s; z-index:300;
+}
+.modal-overlay.show { opacity:1; pointer-events:auto; }
+.modal-sheet {
+  background:#fff; border-radius:24px 24px 0 0; width:100%;
+  padding:28px 24px 26px; text-align:center;
+  transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.modal-overlay.show .modal-sheet { transform:translateY(0); }
+.modal-check {
+  width:74px; height:74px; border-radius:50%; background:#06c167;
+  display:flex; align-items:center; justify-content:center; font-size:34px; color:#fff;
+  margin:0 auto 16px;
+}
+.modal-title { font-size:17px; font-weight:900; color:#1a1a1a; line-height:1.35; }
+.modal-btn {
+  margin-top:20px; width:100%; padding:14px; background:#1c67f6; color:#fff;
+  border:none; border-radius:14px; font-size:14px; font-weight:800; cursor:pointer;
+  touch-action:manipulation;
+}
+
+/* ── Booking confirmed / skip screens ── */
+.confirm-wrap { flex:1; display:flex; flex-direction:column; padding:28px 20px; }
+.cw-icon { font-size:60px; text-align:center; margin-bottom:12px; }
+.cw-title { font-size:20px; font-weight:900; color:#1a1a1a; text-align:center; line-height:1.3; }
+.cw-sub { font-size:12px; color:#888; text-align:center; margin-top:8px; line-height:1.6; }
+
+.recap-card {
+  background:#fff; border-radius:16px; padding:16px; margin-top:20px;
+  box-shadow:0 3px 14px rgba(0,0,0,0.06);
+}
+.recap-row { display:flex; justify-content:space-between; padding:7px 0; font-size:12px; }
+.recap-row + .recap-row { border-top:1px solid #f5f5f5; }
+.recap-lbl { color:#999; font-weight:600; }
+.recap-val { color:#1a1a1a; font-weight:800; text-align:right; }
+
+.call-strip {
+  display:flex; align-items:center; gap:10px; margin-top:12px;
+  background:#f0fdf5; border:1px solid #bdeccc; border-radius:14px; padding:12px 14px;
+}
+.call-strip-icon {
+  width:36px; height:36px; border-radius:50%; background:#06c167; color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+}
+.call-strip-title { font-size:12px; font-weight:800; color:#1a1a1a; }
+.call-strip-sub { font-size:10.5px; color:#888; margin-top:1px; }
+
+/* ── EV savings nudge banner ── */
+.ev-nudge {
+  margin:16px 12px 0; border-radius:18px; padding:16px 16px 15px;
+  background:linear-gradient(135deg,#0a8f52 0%,#06c167 60%,#3ee08e 100%);
+  position:relative; overflow:hidden;
+  box-shadow:0 10px 26px rgba(6,193,103,0.28);
+}
+.ev-nudge::after {
+  content:'⚡'; position:absolute; right:-6px; bottom:-14px;
+  font-size:84px; opacity:0.14; transform:rotate(-8deg);
+}
+.ev-nudge-top { display:flex; align-items:center; gap:8px; }
+.ev-nudge-badge {
+  width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,0.22);
+  display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;
+}
+.ev-nudge-eyebrow {
+  font-size:10px; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+  color:rgba(255,255,255,0.85);
+}
+.ev-nudge-title {
+  font-size:16px; font-weight:900; color:#fff; line-height:1.3; margin-top:9px;
+}
+.ev-nudge-stats { display:flex; gap:8px; margin-top:12px; }
+.ev-stat {
+  flex:1; background:rgba(255,255,255,0.16); border-radius:12px;
+  padding:8px 10px; backdrop-filter:blur(2px);
+}
+.ev-stat-val { font-size:15px; font-weight:900; color:#fff; }
+.ev-stat-lbl { font-size:9px; font-weight:700; color:rgba(255,255,255,0.85); margin-top:1px; }
+.ev-nudge-cta {
+  margin-top:13px; display:flex; align-items:center; justify-content:center; gap:6px;
+  background:#fff; color:#06803f; font-size:12.5px; font-weight:800;
+  border-radius:12px; padding:10px; cursor:pointer; touch-action:manipulation;
+  position:relative; z-index:1;
+}
+.ev-nudge-cta:active { transform:scale(0.98); }
+
+.dark-btn {
+  margin-top:auto; width:100%; padding:15px; background:#1a1a1a; color:#fff;
+  border:none; border-radius:14px; font-size:14px; font-weight:800; cursor:pointer;
+  touch-action:manipulation; margin-top:22px;
+}
+.dark-btn:active { transform:scale(0.98); }
+.ghost-link {
+  text-align:center; font-size:12px; font-weight:700; color:#1c67f6;
+  margin-top:14px; cursor:pointer; touch-action:manipulation;
+}
+
+@media (max-width:430px) {
+  body { padding:0; background:#f2f2f7; justify-content:flex-start; }
+  .app-label { display:none; }
+  .phone { width:100vw; height:100dvh; border-radius:0; box-shadow:none; }
+  .phone-notch { display:none; }
+  .screen { padding-top:0; }
+  .status-bar { padding-top:14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-label">Instamart Rider — No Vehicle Onboarding Flow</div>
+
+<div class="phone">
+  <div class="phone-notch"></div>
+  <div class="screen-wrap">
+
+    <!-- ══ SCREEN 1: VEHICLE TYPE QUESTION ══ -->
+    <div class="screen active" id="s1">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons"><span>📶</span><span>🔋</span></div>
+      </div>
+
+      <div class="brand-strip">
+        <div class="im-logo">
+          <div class="im-logo-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#fff"/></svg>
+          </div>
+          <div class="im-logo-text">instamart <span style="font-weight:600;color:#999;">rider</span></div>
+        </div>
+      </div>
+
+      <div class="stepper">
+        <div class="step-item">
+          <div class="step-dot done">✓</div>
+          <div class="step-lbl">Work</div>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step-item">
+          <div class="step-dot active">2</div>
+          <div class="step-lbl active">Vehicle</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <div class="step-dot">3</div>
+          <div class="step-lbl">Profile</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <div class="step-dot">4</div>
+          <div class="step-lbl">Documents</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">What do you ride?</div>
+        <div class="section-sub">This helps us plan your delivery zone and earnings estimate.</div>
+
+        <div class="vt-grid" id="vtGrid">
+          <div class="vt-opt" onclick="selectVT(this)">
+            <div class="vt-icon">🏍️</div>
+            <div class="vt-label">Motorcycle</div>
+          </div>
+          <div class="vt-opt" onclick="selectVT(this)">
+            <div class="vt-icon">🚲</div>
+            <div class="vt-label">Bicycle</div>
+          </div>
+          <div class="vt-opt" onclick="selectVT(this)">
+            <div class="vt-icon">⚡</div>
+            <div class="vt-label">Electric Scooter</div>
+          </div>
+          <div class="vt-opt" onclick="selectVT(this)">
+            <div class="vt-icon">🛵</div>
+            <div class="vt-label">Scooter</div>
+          </div>
+        </div>
+
+        <div class="novehicle-opt" id="noVehicleOpt" onclick="selectVT(this,true)">
+          <div class="nv-icon">🚫</div>
+          <div>
+            <div class="nv-text-title">I don't have a vehicle</div>
+            <div class="nv-text-sub">No problem — we'll help you find a rental nearby.</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="primary-btn disabled" id="vtContinueBtn" onclick="continueFromVT()">Continue →</button>
+      <div id="vtToast" style="display:none;margin:12px 16px 0;text-align:center;font-size:11.5px;font-weight:700;color:#06c167;">Great — the rest of onboarding continues from here.</div>
+      <div style="height:20px;flex-shrink:0;"></div>
+    </div>
+
+    <!-- ══ SCREEN 2: NO VEHICLE — REASSURANCE ══ -->
+    <div class="screen" id="s2">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons"><span>📶</span><span>🔋</span></div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-back" onclick="goTo(1)">←</button>
+        <div class="nav-title">No Vehicle Yet</div>
+        <div class="im-logo sm nav-logo"><div class="im-logo-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#fff"/></svg></div><div class="im-logo-text">instamart</div></div>
+      </div>
+
+      <div class="reassure-hero">
+        <div class="rh-text">
+          <div class="rh-chip">🚫 No vehicle selected</div>
+          <div class="rh-title">No worries — you can still start earning.</div>
+          <div class="rh-sub">You don't need a vehicle to finish onboarding. Sort one whenever you're ready — right now or later from Home.</div>
+        </div>
+        <img class="rh-rider" src="assets/rider_final.png" alt="Instamart rider" onerror="this.style.display='none'">
+      </div>
+
+      <div class="path-card primary" onclick="goTo(3)">
+        <div class="path-icon-wrap">🛵</div>
+        <div style="flex:1;">
+          <div class="path-title">Find a rental vehicle now</div>
+          <div class="path-sub">Browse nearby EV rental vendors — pricing, range &amp; pickup details</div>
+        </div>
+        <div class="path-chevron">›</div>
+      </div>
+
+      <div class="path-card secondary" onclick="goTo(6)">
+        <div class="path-icon-wrap">⏭️</div>
+        <div style="flex:1;">
+          <div class="path-title">Skip for now</div>
+          <div class="path-sub">Continue onboarding — we'll remind you later on Home</div>
+        </div>
+        <div class="path-chevron">›</div>
+      </div>
+
+      <div class="ev-nudge" onclick="goTo(3)">
+        <div class="ev-nudge-top">
+          <div class="ev-nudge-badge">⚡</div>
+          <div class="ev-nudge-eyebrow">Go electric &amp; save</div>
+        </div>
+        <div class="ev-nudge-title">Riders on rental EVs save upto ₹2,800/month on fuel &amp; maintenance.</div>
+        <div class="ev-nudge-stats">
+          <div class="ev-stat">
+            <div class="ev-stat-val">₹0.15</div>
+            <div class="ev-stat-lbl">Cost per km vs ₹1.5+ petrol</div>
+          </div>
+          <div class="ev-stat">
+            <div class="ev-stat-val">Zero</div>
+            <div class="ev-stat-lbl">Fuel &amp; service visits</div>
+          </div>
+        </div>
+        <div class="ev-nudge-cta">Explore EV rentals near you →</div>
+      </div>
+
+      <div style="height:20px;flex-shrink:0;"></div>
+    </div>
+
+    <!-- ══ SCREEN 3: RENTAL MARKETPLACE ══ -->
+    <div class="screen" id="s3">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons"><span>📶</span><span>🔋</span></div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-back" onclick="goTo(2)">←</button>
+        <div class="nav-title">Rent an Electric Vehicle</div>
+        <div class="im-logo sm nav-logo"><div class="im-logo-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#fff"/></svg></div><div class="im-logo-text">instamart</div></div>
+      </div>
+      <div class="zero-strip">Zero deposit required to browse · Whitefield, Bengaluru</div>
+
+      <div class="filter-row">
+        <div class="filter-chip active">Range ▾</div>
+        <div class="filter-chip">Battery ▾</div>
+        <div class="filter-chip">Driving Licence ▾</div>
+        <div class="filter-chip">Sort by ▾</div>
+      </div>
+
+      <div class="vendor-list">
+
+        <div class="vendor-card" onclick="openDetail('dex-nv')">
+          <div class="vendor-img-wrap">
+            <div class="vendor-badge">Yulu</div>
+            <img src="assets/veh_dex_nv.jpg" alt="Yulu Dex NV" onerror="this.parentElement.textContent='🛵'">
+          </div>
+          <div class="vendor-body">
+            <div class="vendor-top-row">
+              <div class="vendor-name">Yulu Dex NV</div>
+              <div class="vendor-price-wrap">
+                <div class="vendor-price-lbl">Per day rental</div>
+                <div class="vendor-price-val">starts ₹128</div>
+              </div>
+            </div>
+            <div class="vendor-specs">
+              <div class="vspec">🔋 Range upto 60kms</div>
+              <div class="vspec">⚡ Upto 25 kmph</div>
+              <div class="vspec">🪪 Licence not required</div>
+            </div>
+            <div class="vendor-footer">
+              <div class="vendor-dist">📍 1.8 km away</div>
+              <div class="vendor-actions">
+                <div class="vaction-btn call" onclick="event.stopPropagation()">📞 Call</div>
+                <div class="vaction-btn" onclick="event.stopPropagation()">🧭 Directions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vendor-card" onclick="openDetail('dex-gr')">
+          <div class="vendor-img-wrap">
+            <div class="vendor-badge">Yulu</div>
+            <img src="assets/veh_dex_gr.jpg" alt="Yulu Dex GR" onerror="this.parentElement.textContent='🛵'">
+          </div>
+          <div class="vendor-body">
+            <div class="vendor-top-row">
+              <div class="vendor-name">Yulu Dex GR</div>
+              <div class="vendor-price-wrap">
+                <div class="vendor-price-lbl">Per day rental</div>
+                <div class="vendor-price-val">starts ₹154</div>
+              </div>
+            </div>
+            <div class="vendor-specs">
+              <div class="vspec">🔋 Range upto 60kms</div>
+              <div class="vspec">⚡ Upto 25 kmph</div>
+              <div class="vspec">🪪 Licence not required</div>
+            </div>
+            <div class="vendor-footer">
+              <div class="vendor-dist">📍 2.4 km away</div>
+              <div class="vendor-actions">
+                <div class="vaction-btn call" onclick="event.stopPropagation()">📞 Call</div>
+                <div class="vaction-btn" onclick="event.stopPropagation()">🧭 Directions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vendor-card" onclick="openDetail('nyx-swap')">
+          <div class="vendor-img-wrap">
+            <div class="vendor-badge">Hero Electric</div>
+            <img src="assets/veh_nyx_swap.jpg" alt="Hero Electric NYX Swapping" onerror="this.parentElement.textContent='🏍️'">
+          </div>
+          <div class="vendor-body">
+            <div class="vendor-top-row">
+              <div class="vendor-name">Hero Electric NYX Swapping</div>
+              <div class="vendor-price-wrap">
+                <div class="vendor-price-lbl">Per day rental</div>
+                <div class="vendor-price-val">starts ₹170</div>
+              </div>
+            </div>
+            <div class="vendor-specs">
+              <div class="vspec">🔋 Range upto 60kms</div>
+              <div class="vspec">⚡ Upto 45 kmph</div>
+              <div class="vspec">🪪 Licence required</div>
+            </div>
+            <div class="vendor-footer">
+              <div class="vendor-dist">📍 3.1 km away</div>
+              <div class="vendor-actions">
+                <div class="vaction-btn call" onclick="event.stopPropagation()">📞 Call</div>
+                <div class="vaction-btn" onclick="event.stopPropagation()">🧭 Directions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vendor-card" onclick="openDetail('nyx-rem')">
+          <div class="vendor-img-wrap">
+            <div class="vendor-badge">Hero Electric</div>
+            <img src="assets/veh_nyx_rem.jpg" alt="Hero NYX Removable" onerror="this.parentElement.textContent='🏍️'">
+          </div>
+          <div class="vendor-body">
+            <div class="vendor-top-row">
+              <div class="vendor-name">Hero NYX Removable</div>
+              <div class="vendor-price-wrap">
+                <div class="vendor-price-lbl">Per day rental</div>
+                <div class="vendor-price-val">starts ₹175</div>
+              </div>
+            </div>
+            <div class="vendor-specs">
+              <div class="vspec">🔋 Range upto 100kms</div>
+              <div class="vspec">⚡ Upto 45 kmph</div>
+              <div class="vspec">🪪 Licence required</div>
+            </div>
+            <div class="vendor-footer">
+              <div class="vendor-dist">📍 3.6 km away</div>
+              <div class="vendor-actions">
+                <div class="vaction-btn call" onclick="event.stopPropagation()">📞 Call</div>
+                <div class="vaction-btn" onclick="event.stopPropagation()">🧭 Directions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div style="height:20px;flex-shrink:0;"></div>
+    </div>
+
+    <!-- ══ SCREEN 4: VENDOR / STORE DETAIL ══ -->
+    <div class="screen" id="s4" style="position:relative;">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons"><span>📶</span><span>🔋</span></div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-back" onclick="goTo(3)">←</button>
+        <div class="nav-title">Store Details</div>
+        <div class="im-logo sm nav-logo"><div class="im-logo-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#fff"/></svg></div><div class="im-logo-text">instamart</div></div>
+      </div>
+
+      <div class="detail-hero">
+        <div class="detail-hero-icon"><img id="detailIcon" src="assets/veh_dex_nv.jpg" alt="Vehicle"></div>
+        <div>
+          <div class="detail-hero-name" id="detailName">Yulu Dex NV</div>
+          <div class="detail-hero-specs">
+            <div class="vspec">🔋 <span id="detailRange">Range upto 60kms</span></div>
+          </div>
+          <div class="detail-hero-specs">
+            <div class="vspec">⚡ <span id="detailSpeed">Upto 25 kmph</span></div>
+            <div class="vspec">🪪 <span id="detailLicence">Licence not required</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <div class="dc-header">Rent Details</div>
+        <div class="dc-row">
+          <div class="dc-icon-circle">💵</div>
+          <div class="dc-row-text">
+            <div class="dc-row-title">Weekly rent</div>
+            <div class="dc-row-sub">Pay at store</div>
+          </div>
+          <div>
+            <div class="dc-row-val" id="detailWeekly">₹896</div>
+            <div class="dc-row-val-sub">per week</div>
+          </div>
+        </div>
+        <div class="dc-row">
+          <div class="dc-icon-circle">🔒</div>
+          <div class="dc-row-text">
+            <div class="dc-row-title">Security deposit</div>
+            <div class="dc-row-sub">Fully refundable</div>
+          </div>
+          <div>
+            <div class="dc-row-val">₹500</div>
+            <div class="dc-row-val-sub">One time payment</div>
+          </div>
+        </div>
+        <div class="dc-row">
+          <div class="dc-icon-circle">🪪</div>
+          <div class="dc-row-text">
+            <div class="dc-row-title">Required documents</div>
+            <div class="dc-row-sub">Carry originals for verification</div>
+            <div class="docs-tags">
+              <div class="doc-tag">Swiggy ID card</div>
+              <div class="doc-tag">Aadhar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <div class="dc-header">Pickup Details</div>
+        <div class="dc-row" style="border-top:none;">
+          <div class="dc-icon-circle">📍</div>
+          <div class="dc-row-text">
+            <div class="dc-row-title" id="detailStoreName">Yulu, Arekere</div>
+            <div class="dc-row-sub">Open hours: 9:00 AM to 7:00 PM</div>
+            <div class="dc-address">Bannerghatta Rd, Esteem Enclave, Sarvobhogam Nagar, Arekere, Bengaluru, Karnataka 560076</div>
+          </div>
+          <div class="dc-maps-btn">↗<br>MAPS</div>
+        </div>
+        <div class="dc-row">
+          <div class="dc-icon-circle">📞</div>
+          <div class="dc-row-text">
+            <div class="dc-row-title">Jasmina</div>
+            <div class="dc-row-sub">9365965574</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-link-row" onclick="openFeedback()">⭐ Share Feedback on this store</div>
+
+      <div class="tnc-row">
+        <div class="tnc-check" id="tncCheck" onclick="toggleTnc()"></div>
+        <div class="tnc-text">I understand rent starts only after I pick up the vehicle from the store, and I'll carry the required documents for verification.</div>
+      </div>
+
+      <div style="height:12px;flex-shrink:0;"></div>
+
+      <div class="sticky-cta-bar">
+        <button class="reserve-btn disabled" id="reserveBtn" onclick="reserveVehicle()">Reserve this vehicle</button>
+      </div>
+
+      <!-- Reserve confirmation modal -->
+      <div class="modal-overlay" id="reserveModal">
+        <div class="modal-sheet">
+          <div class="modal-check">✓</div>
+          <div class="modal-title">Congratulations! You have reserved this vehicle.<br>Please visit the store to pick it up.</div>
+          <button class="modal-btn" onclick="goTo(5)">View Booking Details</button>
+        </div>
+      </div>
+
+      <!-- Vendor feedback modal -->
+      <div class="modal-overlay" id="feedbackModal">
+        <div class="modal-sheet" id="feedbackSheet">
+          <div class="modal-title" style="margin-bottom:2px;">How was your experience with<br><span id="fbStoreName">Yulu, Arekere</span>?</div>
+          <div class="fb-star-row" id="fbStarRow">
+            <span class="fb-star" data-star="1" onclick="setStars(1)">★</span>
+            <span class="fb-star" data-star="2" onclick="setStars(2)">★</span>
+            <span class="fb-star" data-star="3" onclick="setStars(3)">★</span>
+            <span class="fb-star" data-star="4" onclick="setStars(4)">★</span>
+            <span class="fb-star" data-star="5" onclick="setStars(5)">★</span>
+          </div>
+          <div class="fb-label" id="fbLabel">Tap a star to rate</div>
+          <textarea class="fb-textarea" id="fbText" placeholder="Tell us about your experience (optional)"></textarea>
+          <button class="fb-submit-btn" id="fbSubmitBtn" onclick="submitFeedback()">Submit Feedback</button>
+          <div class="fb-skip-link" onclick="closeFeedback()">Maybe later</div>
+        </div>
+      </div>
+
+      <!-- Vendor feedback thanks modal -->
+      <div class="modal-overlay" id="feedbackThanksModal">
+        <div class="modal-sheet">
+          <div class="fb-thanks-icon">🙌</div>
+          <div class="modal-title">Thanks for the feedback!</div>
+          <div class="tnc-text" style="text-align:center;margin-top:6px;">This helps other riders pick the right store.</div>
+          <button class="modal-btn" onclick="closeFeedbackThanks()">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN 5: BOOKING CONFIRMED ══ -->
+    <div class="screen" id="s5">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons"><span>📶</span><span>🔋</span></div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-back" onclick="goTo(4)">←</button>
+        <div class="nav-title">Booking Confirmed</div>
+        <div class="im-logo sm nav-logo"><div class="im-logo-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#fff"/></svg></div><div class="im-logo-text">instamart</div></div>
+      </div>
+
+      <div class="confirm-wrap">
+        <div class="cw-icon">🎉</div>
+        <div class="cw-title">You're all set, Ravi!</div>
+        <div class="cw-sub">Your vehicle is reserved. Visit the store below to pick it up and start riding.</div>
+
+        <div class="recap-card">
+          <div class="recap-row"><div class="recap-lbl">Vehicle</div><div class="recap-val" id="recapVehicle">Yulu Dex NV</div></div>
+          <div class="recap-row"><div class="recap-lbl">Weekly rent</div><div class="recap-val" id="recapRent">₹896 / week</div></div>
+          <div class="recap-row"><div class="recap-lbl">Security deposit</div><div class="recap-val">₹500 (refundable)</div></div>
+          <div class="recap-row"><div class="recap-lbl">Pickup store</div><div class="recap-val" id="recapStore">Yulu, Arekere</div></div>
+          <div class="recap-row"><div class="recap-lbl">Open hours</div><div class="recap-val">9:00 AM – 7:00 PM</div></div>
+        </div>
+
+        <div class="call-strip">
+          <div class="call-strip-icon">📞</div>
+          <div>
+            <div class="call-strip-title">Call EV store</div>
+            <div class="call-strip-sub">Confirm your pickup time with Jasmina · 93659 65574</div>
+          </div>
+        </div>
+
+        <button class="dark-btn" onclick="goTo(1)">Continue Onboarding →</button>
+        <div class="ghost-link" onclick="goTo(3)">Browse other vehicles</div>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN 6: SKIPPED — CONTINUE ONBOARDING ══ -->
+    <div class="screen" id="s6">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons"><span>📶</span><span>🔋</span></div>
+      </div>
+      <div class="nav-bar">
+        <button class="nav-back" onclick="goTo(2)">←</button>
+        <div class="nav-title">You're All Set</div>
+        <div class="im-logo sm nav-logo"><div class="im-logo-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" fill="#fff"/></svg></div><div class="im-logo-text">instamart</div></div>
+      </div>
+
+      <div class="confirm-wrap">
+        <div class="cw-icon">👍</div>
+        <div class="cw-title">Onboarding continues — no vehicle needed right now.</div>
+        <div class="cw-sub">You can rent an EV anytime from Home → <b>EV Rent</b>. We'll also remind you there until it's sorted.</div>
+
+        <div class="call-strip" style="background:#f0f6ff;border-color:#cfe0fb;">
+          <div class="call-strip-icon" style="background:#1c67f6;">🔔</div>
+          <div>
+            <div class="call-strip-title">Pending task on Home</div>
+            <div class="call-strip-sub">"Declare Vehicle Status" will appear until you rent or own one</div>
+          </div>
+        </div>
+
+        <button class="dark-btn" onclick="goTo(1)">Continue Onboarding →</button>
+        <div class="ghost-link" onclick="goTo(3)">Actually, find a rental vehicle now</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let current = 1;
+
+function goTo(n) {
+  const prev = document.getElementById('s' + current);
+  const next = document.getElementById('s' + n);
+  const forward = n > current;
+
+  next.style.transition = 'none';
+  next.style.transform = forward ? 'translateX(100%)' : 'translateX(-30%)';
+  next.offsetHeight;
+
+  prev.style.transition = 'transform 0.35s cubic-bezier(0.4,0,0.2,1)';
+  prev.style.transform = forward ? 'translateX(-30%)' : 'translateX(100%)';
+
+  next.style.transition = 'transform 0.35s cubic-bezier(0.4,0,0.2,1)';
+  next.style.transform = 'translateX(0)';
+  next.classList.add('active');
+  next.scrollTop = 0;
+
+  setTimeout(() => {
+    prev.classList.remove('active');
+    prev.style.transform = '';
+    prev.style.transition = '';
+  }, 360);
+
+  current = n;
+
+  if (n === 1) {
+    document.querySelectorAll('#vtGrid .vt-opt').forEach(o => o.classList.remove('selected'));
+    document.getElementById('noVehicleOpt').classList.remove('selected');
+    document.getElementById('vtContinueBtn').classList.add('disabled');
+    document.getElementById('vtToast').style.display = 'none';
+    selectedIsNoVehicle = false;
+  }
+  if (n === 4) {
+    document.getElementById('reserveModal').classList.remove('show');
+    document.getElementById('feedbackModal').classList.remove('show');
+    document.getElementById('feedbackThanksModal').classList.remove('show');
+    document.getElementById('tncCheck').classList.remove('checked');
+    document.getElementById('reserveBtn').classList.add('disabled');
+    tncChecked = false;
+  }
+}
+
+/* ── Screen 1: vehicle type selection ── */
+let selectedIsNoVehicle = false;
+
+function selectVT(el, isNoVehicle) {
+  document.querySelectorAll('#vtGrid .vt-opt').forEach(o => o.classList.remove('selected'));
+  document.getElementById('noVehicleOpt').classList.remove('selected');
+  el.classList.add('selected');
+  selectedIsNoVehicle = !!isNoVehicle;
+  document.getElementById('vtContinueBtn').classList.remove('disabled');
+  document.getElementById('vtToast').style.display = 'none';
+}
+
+function continueFromVT() {
+  if (selectedIsNoVehicle) {
+    goTo(2);
+  } else {
+    const toast = document.getElementById('vtToast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2200);
+  }
+}
+
+/* ── Screen 3/4: vendor detail data ── */
+const VENDORS = {
+  'dex-nv':   { img:'C:\\Users\\akshay.chaudhary\\ev-flow-assets\\veh_dex_nv.jpg',   name:'Yulu Dex NV', range:'Range upto 60kms', speed:'Upto 25 kmph', licence:'Licence not required', weekly:'₹896', store:'Yulu, Arekere' },
+  'dex-gr':   { img:'C:\\Users\\akshay.chaudhary\\ev-flow-assets\\veh_dex_gr.jpg',   name:'Yulu Dex GR', range:'Range upto 60kms', speed:'Upto 25 kmph', licence:'Licence not required', weekly:'₹1,078', store:'Yulu, Arekere' },
+  'nyx-swap': { img:'C:\\Users\\akshay.chaudhary\\ev-flow-assets\\veh_nyx_swap.jpg', name:'Hero Electric NYX Swapping', range:'Range upto 60kms', speed:'Upto 45 kmph', licence:'Licence required', weekly:'₹1,190', store:'Hero Electric, Bommanahalli' },
+  'nyx-rem':  { img:'C:\\Users\\akshay.chaudhary\\ev-flow-assets\\veh_nyx_rem.jpg',  name:'Hero NYX Removable', range:'Range upto 100kms', speed:'Upto 45 kmph', licence:'Licence required', weekly:'₹1,225', store:'Hero Electric, Bommanahalli' }
+};
+
+function openDetail(key) {
+  const v = VENDORS[key];
+  document.getElementById('detailIcon').src = v.img;
+  document.getElementById('detailName').textContent = v.name;
+  document.getElementById('detailRange').textContent = v.range;
+  document.getElementById('detailSpeed').textContent = v.speed;
+  document.getElementById('detailLicence').textContent = v.licence;
+  document.getElementById('detailWeekly').textContent = v.weekly;
+  document.getElementById('detailStoreName').textContent = v.store;
+  document.getElementById('recapVehicle').textContent = v.name;
+  document.getElementById('recapRent').textContent = v.weekly + ' / week';
+  document.getElementById('recapStore').textContent = v.store;
+  goTo(4);
+}
+
+/* ── Screen 4: T&C + reserve ── */
+let tncChecked = false;
+function toggleTnc() {
+  tncChecked = !tncChecked;
+  document.getElementById('tncCheck').classList.toggle('checked', tncChecked);
+  document.getElementById('tncCheck').textContent = tncChecked ? '✓' : '';
+  document.getElementById('reserveBtn').classList.toggle('disabled', !tncChecked);
+}
+
+function reserveVehicle() {
+  if (!tncChecked) return;
+  document.getElementById('reserveModal').classList.add('show');
+}
+
+/* ── Vendor feedback ── */
+let fbStars = 0;
+const FB_LABELS = { 0:'Tap a star to rate', 1:'Poor', 2:'Fair', 3:'Good', 4:'Great', 5:'Excellent!' };
+
+function openFeedback() {
+  document.getElementById('fbStoreName').textContent = document.getElementById('detailStoreName').textContent;
+  fbStars = 0;
+  document.querySelectorAll('#fbStarRow .fb-star').forEach(s => s.classList.remove('filled'));
+  document.getElementById('fbLabel').textContent = FB_LABELS[0];
+  document.getElementById('fbText').value = '';
+  document.getElementById('fbSubmitBtn').classList.remove('enabled');
+  document.getElementById('feedbackModal').classList.add('show');
+}
+
+function closeFeedback() {
+  document.getElementById('feedbackModal').classList.remove('show');
+}
+
+function setStars(n) {
+  fbStars = n;
+  document.querySelectorAll('#fbStarRow .fb-star').forEach(s => {
+    s.classList.toggle('filled', parseInt(s.dataset.star) <= n);
+  });
+  document.getElementById('fbLabel').textContent = FB_LABELS[n];
+  document.getElementById('fbSubmitBtn').classList.toggle('enabled', n > 0);
+}
+
+function submitFeedback() {
+  if (fbStars === 0) return;
+  closeFeedback();
+  setTimeout(() => { document.getElementById('feedbackThanksModal').classList.add('show'); }, 260);
+}
+
+function closeFeedbackThanks() {
+  document.getElementById('feedbackThanksModal').classList.remove('show');
+}
+</script>
+</body>
+</html>
